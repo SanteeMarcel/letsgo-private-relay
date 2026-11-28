@@ -1,6 +1,6 @@
 # Invite-only test procedure
 
-This procedure is for one trusted tester, not an open server. Each participant must complete [client preparation](CLIENT.md), build this repository, use their own game materials and a backed-up copy of their own save, and use a trusted local network. Never send Nintendo/Nextendo account credentials, your host private key, the NEX access key, or game files to a tester. The game-specific key is needed by the host only; supply it privately with `LETSGO_NEX_ACCESS_KEY` by a method appropriate to your environment. Do not place it in repository files, logs, issue reports or chat.
+The source repository is public; this procedure still describes an invite-only session with one trusted tester. Do not run it as an open server. Each participant must complete [client preparation](CLIENT.md), build this repository, use their own game materials and a backed-up copy of their own save, and use a trusted local network. Never send Nintendo/Nextendo account credentials, your host private key, the NEX access key, or game files to a tester. The game-specific key is needed by the host only; supply it privately with `LETSGO_NEX_ACCESS_KEY` by a method appropriate to your environment. Do not place it in repository files, logs, issue reports or chat.
 
 Activate the pinned Python virtual environment from `README.md` in every terminal running these commands. The current backend has synthetic validation only; repeat the game trade after removing Nextendo. See `DEPENDENCY_MIGRATION.md`.
 

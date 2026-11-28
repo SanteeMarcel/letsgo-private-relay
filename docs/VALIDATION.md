@@ -1,5 +1,9 @@
 # Validation and remaining work
 
+## Public experimental status
+
+The repository became public on November 28, 2026. Publication changed source visibility; it did not add game-client validation or a hosted public service.
+
 ## November 28 Nextendo-free migration
 
 The current tree replaces the Go/Nextendo backend with NintendoClients 5.2.0 and a Python NAT-check responder. It has not been validated with actual game clients. The successful historical trade below used the removed implementation and does not establish compatibility of this migration.
@@ -14,7 +18,7 @@ Checks passed on macOS arm64 with Python 3.14 in an isolated environment:
 
 The pinned PRUDP client may log harmless duplicate-disconnect packets after a test client unbinds its port. Tests still verify the required responses and fail on timeouts. No game files, access key or private source were used for these checks. Python 3.12, other operating systems and a full patched client build were not tested.
 
-Before claiming working game compatibility, repeat a two-Mac game trade with fresh identities and disposable saves. Public-source publication still needs original-source/client-patch provenance review. The orphaned-commit exposure was resolved for the checked repository interfaces by deleting and recreating the private repository from the clean snapshot. Advanced search, unimplemented NEX methods, remote battle, physical Switch and unattended hosting remain unsupported or unvalidated; see `DEPENDENCY_MIGRATION.md`.
+Before claiming working game compatibility, repeat a two-Mac game trade with fresh identities and disposable saves. The now-public source still has unresolved original-source/client-patch provenance questions. The orphaned-commit exposure was resolved for the checked repository interfaces by deleting and recreating the private repository from the clean snapshot. Public access was verified without authentication after the visibility change, and all three old hashes remained unavailable through the unauthenticated commit API. Advanced search and various NEX methods remain unsupported; remote battle, physical Switch and unattended hosting remain unvalidated; see `DEPENDENCY_MIGRATION.md`.
 
 ## Historical November 22 trade (old backend)
 
