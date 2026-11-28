@@ -18,4 +18,4 @@ Synthetic tests exercise both accounts over TLS and PRUDP-Lite, credential rejec
 
 The November 22 trade used the old backend. Repeat a two-Mac trade with the replacement before claiming the migration works with the game. An independent client build, remote battle, physical Switch, advanced matchmaking and unattended hosting remain unvalidated.
 
-Earlier Git commits still contain Nextendo source under its original license. A deletion commit does not remove that history; publishing the existing repository publishes both revisions. A separate source-only repository or explicitly authorized history replacement may be appropriate after provenance review. This migration does not rewrite remote history or clear publication.
+At the owner's explicit request, both remote branch histories were replaced with a parentless source-only snapshot, and the superseded draft PR was closed. A fresh mirror including the advertised PR ref contains no old commits or Nextendo backend paths. GitHub still serves orphaned old commits by SHA, so full server-side removal remains unverified. See `PUBLIC_RELEASE_REVIEW.md` for evidence and publication blockers.

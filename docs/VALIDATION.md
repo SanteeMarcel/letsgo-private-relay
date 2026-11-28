@@ -10,11 +10,11 @@ Checks passed on macOS arm64 with Python 3.14 in an isolated environment:
 - 4 existing local-proxy and authenticated UDP-over-TLS relay tests.
 - 2 existing provisioning and two-player TLS/WebSocket stack tests, updated to use the active Python interpreter and replacement backend.
 - `pip check` and `pip-audit` for all 13 exact runtime distributions: no broken requirements or known vulnerabilities reported.
-- Gitleaks directory scan: no secrets found in the migration tree. The original single-commit history was separately scanned with no findings. A source-only archive preflight and final Git-history scan are also required before publication.
+- Gitleaks directory scan: no secrets found in the migration tree. The original single-commit history was separately scanned with no findings. A source-only archive preflight found zero findings, and the final pre-rewrite history scan found no secrets. After the authorized rewrite, a fresh mirror including all advertised refs was scanned again with no secrets or Nextendo backend paths found.
 
 The pinned PRUDP client may log harmless duplicate-disconnect packets after a test client unbinds its port. Tests still verify the required responses and fail on timeouts. No game files, access key or private source were used for these checks. Python 3.12, other operating systems and a full patched client build were not tested.
 
-Before release, repeat a two-Mac game trade with fresh identities and disposable saves, resolve original-source/client-patch provenance, and decide how to handle the prior Nextendo source still present in Git history. Advanced search, unimplemented NEX methods, remote battle, physical Switch and unattended hosting remain unsupported or unvalidated; see `DEPENDENCY_MIGRATION.md`.
+Before claiming working game compatibility, repeat a two-Mac game trade with fresh identities and disposable saves. Public-source publication still needs original-source/client-patch provenance review and resolution of the orphaned commits GitHub continues to serve by SHA; they are absent from rewritten advertised history. Advanced search, unimplemented NEX methods, remote battle, physical Switch and unattended hosting remain unsupported or unvalidated; see `DEPENDENCY_MIGRATION.md`.
 
 ## Historical November 22 trade (old backend)
 

@@ -8,11 +8,11 @@ The current tree no longer contains Nextendo NEX/NNCS, the Nextendo-based Go har
 
 NX-Port-Studio still uses identifiers containing `nextendo` for its network mode and route configuration. These identifiers are an interface to the separate client project, not an import of the removed libraries. The client and its own dependencies need a separate distribution review.
 
-## Historical Nextendo material
+## Removed Nextendo history
 
-The original commit includes modifications of NextendoNetwork/nextendo-nex at `26ca7c9de04cf8041c5b6ad8143736312be5cbad` and nextendo-nncs at `86936ca0fcfdc7508cbcc63f7be3ce7e55a9b451`, under PolyForm Shield 1.0.0. That material and its notices remain in Git history. The original review flagged the noncompete restriction as unresolved for the contemplated multiplayer project. See [Nextendo's license explanation](https://github.com/NextendoNetwork/nextendo-docs#license). No written permission is recorded here. Deletion in a later revision does not remove the original commit from a public clone.
+At the owner's request, the original Nextendo-containing history was replaced on both remote branches with a parentless source-only snapshot. A fresh mirror including all advertised PR refs contains no old commits or Nextendo backend paths. The superseded draft PR is closed, its head points to clean history and its old merge ref is no longer advertised.
 
-The migration does not relicense, purge or certify those historical files. Decide separately whether a reviewed source-only repository or authorized history replacement is needed before public hosting. Preserve notices for any historical code distributed.
+GitHub still serves the original orphaned commits by SHA. This is an observed retention limit, not a claim that the code remains in ordinary clone history. GitHub documents that force-pushes do not necessarily purge cached commits and internal references. Complete server-side removal remains unverified; see `PUBLIC_RELEASE_REVIEW.md`. The removed components retain their original licenses wherever copies still exist.
 
 ## Client patch and original contributions
 

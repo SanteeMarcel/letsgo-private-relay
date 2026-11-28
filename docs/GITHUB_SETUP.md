@@ -1,8 +1,8 @@
 # GitHub publication
 
-The repository is private. Removing Nextendo does not by itself clear it for release. Resolve the original-source and patch provenance review, validate the replacement against two actual clients, and review licenses for the source distribution you plan to share.
+The repository is private. Resolve the original-source and patch provenance review, and the retained orphaned-commit exposure, before public source distribution. Retest the replacement against actual clients before claiming game compatibility; this is separate from publishing experimental source.
 
-History still includes the original Nextendo implementation under PolyForm Shield. Changing visibility exposes that history too. A deletion commit does not remove it. Do not rewrite remote history without the owner's explicit authorization; a separate reviewed source-only repository is another option. Preserve notices for any code distributed.
+The owner authorized replacing both branch histories. A fresh mirror contains no Nextendo backend source in advertised refs, including the former PR head. GitHub still serves orphaned commits by SHA; a normal force-push cannot certify their removal. See `PUBLIC_RELEASE_REVIEW.md` for the measured result. Other old clones must not be merged or pushed into this repository.
 
 For a source-only preflight, export the exact revision to a temporary directory and run `python3 tools/audit_candidate.py` there. Run a separate secret scanner against all refs in the real checkout, for example `gitleaks git --redact --log-opts=--all .`. Review the full tree and patches manually; scans do not establish provenance or find every secret.
 
