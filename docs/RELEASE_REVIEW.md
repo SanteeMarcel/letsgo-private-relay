@@ -1,8 +1,8 @@
 # Release review
 
-Review date: November 28, 2026. **Keep the repository private pending provenance review and resolution of retained old-commit exposure.** No public release is claimed.
+Review date: November 28, 2026. **Keep the repository private pending the remaining provenance review.** No public release is claimed.
 
-The migration removes Nextendo NEX/NNCS and the Go dependency tree from the current revision. A smaller Python backend uses MIT-licensed NintendoClients for NEX, with a separate Python NAT-check responder. See `DEPENDENCY_MIGRATION.md` for scope, references and omitted functionality. Both branch histories have now been replaced with a source-only root at the owner's request. A fresh mirror including PR refs has no old commits or Nextendo backend source. GitHub still serves old orphaned commits by SHA; see `PUBLIC_RELEASE_REVIEW.md`.
+The migration removes Nextendo NEX/NNCS and the Go dependency tree from the current revision. A smaller Python backend uses MIT-licensed NintendoClients for NEX, with a separate Python NAT-check responder. See `DEPENDENCY_MIGRATION.md` for scope, references and omitted functionality. The old private repository has now been deleted and recreated from the verified clean snapshot at the owner's request. A fresh mirror contains no old commits or Nextendo backend source; all three old hashes are unavailable through authenticated APIs and direct Git fetch. See `PUBLIC_RELEASE_REVIEW.md`.
 
 The original project was developed with access to nonpublic game source. The client patch and original contributions still require review by someone with the necessary context and rights. Removing Nextendo is not proof of independent provenance. The earlier long-line comparison was not comprehensive, and this migration is not a clean-room process. See `LICENSING_AND_PROVENANCE.md`.
 

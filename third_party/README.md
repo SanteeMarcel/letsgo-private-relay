@@ -20,4 +20,4 @@ NEX codecs, PRUDP transport and generated protocol definitions come from [Ninten
 | typing_extensions | 4.16.0 | PSF-2.0 | [Notices](licenses/typing_extensions.txt) |
 | websockets | 17.4 | BSD-3-Clause | [Notices](licenses/websockets.txt) |
 
-The client patch retains the separate upstream notice in `client/NX-PORT-STUDIO-LICENSE`. It still requires provenance review. See `docs/LICENSING_AND_PROVENANCE.md` and `docs/DEPENDENCY_MIGRATION.md`. The advertised history has been replaced with a Nextendo-free source snapshot. GitHub still serves old orphaned commits by SHA; complete server-side removal remains unverified. See `docs/PUBLIC_RELEASE_REVIEW.md`.
+The client patch retains the separate upstream notice in `client/NX-PORT-STUDIO-LICENSE`. It still requires provenance review. See `docs/LICENSING_AND_PROVENANCE.md` and `docs/DEPENDENCY_MIGRATION.md`. The private repository was deleted and recreated from the verified Nextendo-free snapshot. Old commits are unavailable through the checked authenticated GitHub APIs and direct Git fetches. See `docs/PUBLIC_RELEASE_REVIEW.md`.

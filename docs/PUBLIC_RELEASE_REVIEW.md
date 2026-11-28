@@ -1,34 +1,39 @@
 # Public release review — November 28, 2026
 
-## Nextendo history removal
+## Completed repository recreation
 
-The owner authorized removing Nextendo from Git history. Both `main` and `release/remove-nextendo` were force-updated atomically with exact expected-head leases to a new parentless source-only root. The source files match the migration candidate that passed all 14 tests; only review documentation changed afterward.
+The owner explicitly approved deleting the old private repository and recreating it from the verified clean snapshot. The original repository ID was `1468151426`; the new repository ID is `1476089865`. The repository URL is unchanged and visibility remains private. Basic description and repository feature settings were preserved. Old PR history was not restored.
 
-The superseded PR #1 was closed. Its advertised head now points to the clean root, and its old merge ref disappeared. A fresh GitHub mirror including every advertised ref contains no original commits, `backend/nex/`, `backend/nncs/`, Go source or Go module files. Gitleaks scanned that reachable history with zero findings. GitHub reports no forks, wiki or Pages deployment. The repository remains private.
+The restored snapshot is the Nextendo-free source candidate with parentless root `89b1de6a1a3688c9eacff4f5d7195fb32cbf7723` and review commit `b102504ed31225a91d4a1ccee3d08c1d86997482`. Only review documentation was changed afterward. No old Nextendo-containing commit was pushed into the new repository. A fresh mirror contains only `main`; there are no PR refs, tags, Actions runs or stored Actions artifacts. The old PR #1 returns HTTP 404.
 
-**Server-side purge remains incomplete.** Authenticated GitHub API requests still retrieve the original commit and former PR merge commit by SHA, even though neither is reachable from the advertised refs. Ordinary clone history is clean; deleting references has not erased every server copy. Do not treat this rewrite as proof those commits would stay inaccessible after making the repository public.
+## Old commit accessibility checks
 
-[GitHub's removal documentation](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) confirms that cached SHA views and PR references can survive a rewrite. GitHub Support controls server garbage collection and cached-reference cleanup, and its published policy limits assistance to qualifying sensitive data. This code's eligibility is not established. No support message was sent, and the repository was not deleted or recreated.
+The authenticated API can retrieve the restored current commit, establishing that the checks have access to this private repository. Each old hash was tested separately using the commit API, Git-object API and direct Git fetch from a fresh mirror:
 
-Other existing clones can still hold old history. Re-clone or carefully clean them before pushing; do not merge old branches into the replacement history.
+| Old commit | Commit API | Git-object API | Direct Git fetch |
+| --- | --- | --- | --- |
+| `febd621f6015bd9132be7474c3643a02998ed404` — original source | 422: No commit found | 404: Not Found | Rejected: not our ref |
+| `ed44b181c4346db1bce5dd4c18116f2b65dbc023` — migration with old parent | 422: No commit found | 404: Not Found | Rejected: not our ref |
+| `cec70a5da17561313f48aa249fd59eca06573b7b` — former PR merge | 422: No commit found | 404: Not Found | Rejected: not our ref |
 
-## What still blocks public source distribution
+The tested old commits are no longer retrievable through those interfaces in the recreated repository. This is an observed accessibility result, not a claim that every old clone or GitHub internal backup was destroyed. Do not merge or push old clones back into this repository. The earlier branch rewrite alone had left these hashes accessible; the repository recreation changed that result.
 
-1. **Original-source and patch provenance remains unresolved.** The existing project notes say game-specific work was developed with access to nonpublic game source. A short exact-line comparison does not establish distribution rights. The original Python tools and client patch need review by someone with the necessary authorship/source context. The replacement used public NintendoClients code and schemas, but the implementer inspected the prior integration, so no clean-room independence claim is made. This is an unresolved rights question, not a finding that any particular line is infringing.
-2. **Old orphaned commits remain retrievable on GitHub.** The advertised history no longer contains Nextendo, but full removal from GitHub has not been achieved. Resolve this retention before relying on Nextendo's absence as a publication condition. Replacing the GitHub repository with a new repository is an alternative to investigate; it would delete repository metadata and needs separate owner approval. No destructive replacement was performed.
+## Remaining blocker to public source distribution
 
-## What limits claims but does not block an experimental source repository
+**Original-source and client-patch provenance remains unresolved.** Existing project notes say game-specific work was developed with access to nonpublic game source. A limited exact-line comparison does not establish distribution rights. The original Python tools and client patch still need review by someone with the relevant authorship/source context. The replacement uses public NintendoClients code and schemas, but the implementer inspected the prior integration, so no clean-room independence claim is made. This is an unresolved rights question, not a finding that a particular line infringes third-party rights. GitHub's MIT detection is not legal clearance.
 
-The replacement has not completed a real two-Mac game trade or independent client build. Advanced NEX search and various service calls are intentionally unsupported. These limit compatibility and readiness claims; they are not, by themselves, prerequisites to publishing accurately labeled experimental source.
+The historical Nextendo-code accessibility issue is no longer a blocker based on the authenticated API and Git checks above. The current runtime has no Nextendo backend or Go dependencies. Remaining `nextendo` strings are upstream client configuration/API identifiers or historical documentation.
 
-The service remains unsuitable for an open public deployment: local UDP source checks are not authentication; enrollment, revocation, abuse handling and production isolation are incomplete. Public source hosting is distinct from running a public service.
+## Limitations on compatibility and service claims
 
-## Checks that are clear
+The replacement has not completed a real two-Mac game trade or independent client build. Advanced NEX search and various service calls are intentionally unsupported. These limit compatibility claims; they do not by themselves prevent publishing accurately labeled experimental source once distribution rights are resolved.
 
-- No secrets found in the fresh advertised Git history or migration tree; source preflight found zero blocked assets.
-- All 14 tests passed from a clean source export before the rewrite; runtime code, requirements, client patch and dependency notices are byte-identical to that tested snapshot.
-- The 13 pinned Python runtime dependencies passed `pip check` and had no known vulnerabilities in `pip-audit` during this review session.
-- The retained NX-Port-Studio MIT notice exactly matches the pinned public upstream revision. The patch applies cleanly to the corresponding public files. This verifies notice accuracy and patch applicability, not the independent provenance of all added expressions.
-- The current dependency tree has no Nextendo backend or Go dependencies. Remaining `nextendo` strings are the upstream client configuration/API identifiers or historical documentation.
+The service is unsuitable for an open public deployment: local UDP source checks are not authentication; enrollment, revocation, abuse handling and production isolation are incomplete. Public source hosting is distinct from running a public service.
 
-The provenance question and server retention require external information or a repository-lifecycle decision. No public visibility change was made.
+## Validation
+
+- The clean snapshot passed all 14 tests from a clean export. Runtime code, requirements, client patch and dependency notices are unchanged by the history rewrite and recreation.
+- Gitleaks found no secrets in the clean source and reachable history; the source-only preflight found zero blocked assets.
+- The 13 pinned runtime distributions passed `pip check` and had no known vulnerabilities in `pip-audit` during this review session.
+- The retained NX-Port-Studio MIT notice exactly matches the pinned public upstream revision, and the patch applies to those files. This verifies notice accuracy and applicability, not independent provenance of every added expression.
+- The new repository remains private. No public visibility change was made.

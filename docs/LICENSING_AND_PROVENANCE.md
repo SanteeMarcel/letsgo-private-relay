@@ -10,9 +10,9 @@ NX-Port-Studio still uses identifiers containing `nextendo` for its network mode
 
 ## Removed Nextendo history
 
-At the owner's request, the original Nextendo-containing history was replaced on both remote branches with a parentless source-only snapshot. A fresh mirror including all advertised PR refs contains no old commits or Nextendo backend paths. The superseded draft PR is closed, its head points to clean history and its old merge ref is no longer advertised.
+The owner authorized deleting and recreating the private repository from the verified clean snapshot after a branch rewrite left old commits retrievable by SHA. The recreated repository has a new GitHub repository ID and contains only clean `main` history. All three old hashes return HTTP 422 with an explicit no-commit-found message through the authenticated commit API, HTTP 404 through the Git-object API, and `not our ref` through direct Git fetch. The former PR returns HTTP 404. See `PUBLIC_RELEASE_REVIEW.md` for the tested hashes and evidence.
 
-GitHub still serves the original orphaned commits by SHA. This is an observed retention limit, not a claim that the code remains in ordinary clone history. GitHub documents that force-pushes do not necessarily purge cached commits and internal references. Complete server-side removal remains unverified; see `PUBLIC_RELEASE_REVIEW.md`. The removed components retain their original licenses wherever copies still exist.
+The original Nextendo backend and its historical commits are not accessible through these interfaces in the recreated repository. This is not proof of destruction of old clones or GitHub internal backups. Copies elsewhere retain their original licenses and must not be pushed back into this repository. The separate original-source and patch provenance question below is unchanged.
 
 ## Client patch and original contributions
 
