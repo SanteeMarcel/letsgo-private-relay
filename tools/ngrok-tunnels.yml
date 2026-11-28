@@ -1,0 +1,11 @@
+version: "2"
+tunnels:
+  letsgo-auth:
+    proto: tcp
+    addr: 127.0.0.1:28443
+  letsgo-game:
+    proto: tcp
+    addr: 127.0.0.1:28080
+  letsgo-relay:
+    proto: tcp
+    addr: 127.0.0.1:29000

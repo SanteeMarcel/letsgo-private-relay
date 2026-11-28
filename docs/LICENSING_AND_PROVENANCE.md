@@ -1,0 +1,31 @@
+# Licensing and provenance review
+
+Updated November 28, 2026. This inventory is not a legal opinion or clean-room certification. Public distribution remains uncleared.
+
+## Current dependencies
+
+The current tree no longer contains Nextendo NEX/NNCS, the Nextendo-based Go harness or Go modules. The replacement backend imports [NintendoClients](https://github.com/kinnay/NintendoClients) 5.2.0 under MIT. Its codecs, transport, protocol schemas and public server example supply the protocol implementation. The WebSocket server uses BSD-3-Clause `websockets`. Runtime versions and bundled notices are listed in `requirements.txt` and `third_party/README.md`. See `DEPENDENCY_MIGRATION.md` for implementation references and compatibility limits.
+
+NX-Port-Studio still uses identifiers containing `nextendo` for its network mode and route configuration. These identifiers are an interface to the separate client project, not an import of the removed libraries. The client and its own dependencies need a separate distribution review.
+
+## Historical Nextendo material
+
+The original commit includes modifications of NextendoNetwork/nextendo-nex at `26ca7c9de04cf8041c5b6ad8143736312be5cbad` and nextendo-nncs at `86936ca0fcfdc7508cbcc63f7be3ce7e55a9b451`, under PolyForm Shield 1.0.0. That material and its notices remain in Git history. The original review flagged the noncompete restriction as unresolved for the contemplated multiplayer project. See [Nextendo's license explanation](https://github.com/NextendoNetwork/nextendo-docs#license). No written permission is recorded here. Deletion in a later revision does not remove the original commit from a public clone.
+
+The migration does not relicense, purge or certify those historical files. Decide separately whether a reviewed source-only repository or authorized history replacement is needed before public hosting. Preserve notices for any historical code distributed.
+
+## Client patch and original contributions
+
+The patch targets NX-Port-Studio commit `d0d59e373a1d19da6d50a154f03fa66e95575a19`. `client/NX-PORT-STUDIO-LICENSE` retains its MIT notice. The earlier review verified the notice and patch applicability at that revision. The patch also contains Bluetooth stubs for another game and a Metal module-cache change whose necessity has not been established. They remain unchanged; removing them requires a new client build and retest.
+
+The original game-specific work used nonpublic game source. Omitting that source, assets, SDK files and access keys does not settle rights in all derived expression. The earlier comparison checked only 69 substantive lines at least 100 characters long against one source tree and found no exact full-line match. It did not cover shorter or modified excerpts, algorithms, structure or other repositories, and is not clearance.
+
+The replacement backend uses public NintendoClients code and protocol definitions without consulting new nonpublic game source. The implementer also inspected the prior implementation to understand the integration; this is not a clean-room claim. The patch, existing Python tools and original contributions still require review by someone with the necessary context and rights before publication.
+
+`LICENSE-ORIGINAL` records the owner's proposed MIT grant only for contributions whose rights the contributors can grant. It does not replace dependency licenses, upstream patch-context rights or unresolved third-party rights. GitHub's MIT detection does not classify every file and historical revision.
+
+## Sensitive material and validation
+
+Local Gitleaks scans of the original tree and available history found no secrets; its source preflight found no blocked assets or credentials. These scans are incomplete. Generated credentials, state, game files, nonpublic source, SDKs, saves, binaries, certificates, keys, logs and screenshots must remain outside the repository.
+
+The November 22 trade used the old backend. Only synthetic protocol and transport checks have run on the replacement; a new game trade and independent client build are outstanding. See `VALIDATION.md` and `RELEASE_REVIEW.md`.

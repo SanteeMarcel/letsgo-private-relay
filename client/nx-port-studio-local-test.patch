@@ -1,0 +1,142 @@
+diff --git a/dm/gfx/tools/host_msl.py b/dm/gfx/tools/host_msl.py
+index 766f855..742a758 100644
+--- a/dm/gfx/tools/host_msl.py
++++ b/dm/gfx/tools/host_msl.py
+@@ -41,7 +41,8 @@ with tempfile.TemporaryDirectory() as td:
+         lib = b''
+         if ver:
+             ml = os.path.join(td, name + '.metallib')
+-            cmd = ['xcrun', '-sdk', a.sdk, 'metal'] + ([f'-m{"ios" if a.sdk == "iphoneos" else "macosx"}-version-min={a.min}'] if a.min else []) + ['-o', ml, src]
++            cache = os.environ.get('DM_METAL_MODULE_CACHE')
++            cmd = ['xcrun', '-sdk', a.sdk, 'metal'] + ([f'-fmodules-cache-path={cache}'] if cache else []) + ([f'-m{"ios" if a.sdk == "iphoneos" else "macosx"}-version-min={a.min}'] if a.min else []) + ['-o', ml, src]
+             r = subprocess.run(cmd)
+             if r.returncode: sys.exit(f'host_msl.py: {src} does not compile ({" ".join(cmd)})')
+             lib = open(ml, 'rb').read()
+diff --git a/dm/host/hle_nextendo_apple.m b/dm/host/hle_nextendo_apple.m
+index e92710f..62423cd 100644
+--- a/dm/host/hle_nextendo_apple.m
++++ b/dm/host/hle_nextendo_apple.m
+@@ -126,6 +126,19 @@ static uint32_t credential_return(dm_account_trace_return_operation operation,ui
+         if (!provider(data.mutableBytes, data.length, &size)) return credential_rejected(DM_CRED_PROVIDER_FAILED);
+         if (!size || size > data.length) return credential_rejected(DM_CRED_PROVIDER_SIZE);
+         data.length = size; return data; }
++    // Isolated local-server experiment only: an explicit owner-only test file.
++    // This does not read or alter the user's Keychain or contact a provider.
++    const char *local = getenv("DM_LOCAL_TEST_ACCOUNT_FILE");
++    if (local && *local) {
++        dm_nextendo_set_game_version("1.0.2");
++        int fd = open(local, O_RDONLY | O_CLOEXEC | O_NOFOLLOW); if (fd < 0) return credential_rejected(DM_CRED_DOCUMENT_OPEN);
++        struct stat st;
++        if (fstat(fd, &st) || !S_ISREG(st.st_mode) || (st.st_mode & 0777) != 0600 || st.st_uid != geteuid() || st.st_size <= 0 || st.st_size > 65536) { close(fd); return credential_rejected(DM_CRED_DOCUMENT_METADATA); }
++        NSMutableData *data = [NSMutableData dataWithLength:(NSUInteger)st.st_size];
++        if (!data) { close(fd); return credential_rejected(DM_CRED_ALLOCATION); }
++        size_t done = 0; while (done < data.length) { ssize_t n = read(fd, (char *)data.mutableBytes + done, data.length - done); if (n <= 0) { close(fd); return credential_rejected(DM_CRED_DOCUMENT_READ); } done += (size_t)n; }
++        close(fd); return data;
++    }
+ #if TARGET_OS_IOS
+     (void)allowInteraction; // The existing provider/document path is unchanged.
+     NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+@@ -341,7 +354,8 @@ uint32_t dm_nextendo_account_available(uint8_t *out) { @autoreleasepool {
+     *out = credential_with_interaction(NO) != nil;
+     trace.credential_reason=(int)credentialDiagnostic.reason;trace.security_status=credentialDiagnostic.security_status;
+ #else
+-    trace.provider = atomic_load(&credentialProvider) != NULL;
++    const char *local_test = getenv("DM_LOCAL_TEST_ACCOUNT_FILE");
++    trace.provider = atomic_load(&credentialProvider) != NULL || (local_test && *local_test);
+     *out = trace.provider ? credential_with_interaction(NO) != nil : preflight_available(&trace);
+     if (trace.provider) { trace.credential_reason=(int)credentialDiagnostic.reason;trace.security_status=credentialDiagnostic.security_status; }
+ #endif
+diff --git a/dm/host/hle_offline.c b/dm/host/hle_offline.c
+index 2846030..e0fbc9d 100644
+--- a/dm/host/hle_offline.c
++++ b/dm/host/hle_offline.c
+@@ -164,3 +164,19 @@ HLE_FORCE("_ZN2nn5album21GetSharePostedLastUrlEPcmRKNS0_7ShareIdE", "URL of the
+ HLE_FORCE("_ZN2nn5album14ShowAlbumFilesEv", "album applet: not shown", Result, h_album_Show, void) { return RES_FAIL; }
+ // Pokémon Legends: Z-A (SDK 19): a screenshot of the current frame, taken by the capture service
+ HLE_FORCE("_ZN2nn5album21SaveCurrentScreenshotENS0_17AlbumReportOptionE", "screenshot of the current frame (capsrv): no album, fails", Result, h_album_SaveCur, int report) { (void)report; LOG("album::SaveCurrentScreenshot (no album)"); return RES_FAIL; }
++
++// ---------- bluetooth: BLE (Pokémon Violet 3.0.1 at boot, likely its Pokémon GO Plus + support). InitializeBle connects to bt and btm:u (an SDK abort without them); the host has no radio:
++// events never fire, scans find nothing, so the GATT calls after a connect are never reached ----------
++HLE_FORCE("_ZN2nn9bluetooth13InitializeBleEv", "BLE init (cut): no service connection", void, h_bt_InitBle, void) {}
++HLE_FORCE("_ZN2nn9bluetooth19AcquireBleScanEventEPNS_2os15SystemEventTypeE", "BLE scan event: bound, never fires", Result, h_bt_EvScan, void *ev) { hle_bind_system_event(ev, 0); return RES_OK; }
++HLE_FORCE("_ZN2nn9bluetooth37AcquireBleConnectionStateChangedEventEPNS_2os15SystemEventTypeE", "BLE connection event: bound, never fires", Result, h_bt_EvConn, void *ev) { hle_bind_system_event(ev, 0); return RES_OK; }
++HLE_FORCE("_ZN2nn9bluetooth31AcquireBleServiceDiscoveryEventEPNS_2os15SystemEventTypeE", "BLE discovery event: bound, never fires", Result, h_bt_EvDisc, void *ev) { hle_bind_system_event(ev, 0); return RES_OK; }
++HLE_FORCE("_ZN2nn9bluetooth24AcquireBleMtuConfigEventEPNS_2os15SystemEventTypeE", "BLE MTU event: bound, never fires", Result, h_bt_EvMtu, void *ev) { hle_bind_system_event(ev, 0); return RES_OK; }
++HLE_FORCE("_ZN2nn9bluetooth28AcquireBleGattOperationEventEPNS_2os15SystemEventTypeE", "BLE GATT event: bound, never fires", Result, h_bt_EvGatt, void *ev) { hle_bind_system_event(ev, 0); return RES_OK; }
++HLE_FORCE("_ZN2nn9bluetooth19GetBleScanParameterEPNS0_17GattAttributeUuidEi", "BLE scan parameter (cut)", Result, h_bt_ScanPrm, void *uuid, int id) { (void)uuid; (void)id; return RES_FAIL; }
++HLE_FORCE("_ZN2nn9bluetooth23StartBleScanSmartDeviceERKNS0_17GattAttributeUuidE", "BLE scan (cut)", Result, h_bt_ScanStart, const void *uuid) { (void)uuid; return RES_FAIL; }
++HLE_FORCE("_ZN2nn9bluetooth22StopBleScanSmartDeviceEv", "BLE scan stop (cut)", Result, h_bt_ScanStop, void) { return RES_OK; }
++HLE_FORCE("_ZN2nn9bluetooth16GetBleScanResultEPNS0_13BleScanResultEi", "BLE scan results (cut): 0 found", int, h_bt_ScanRes, void *out, int max) { (void)out; (void)max; return 0; }
++HLE_FORCE("_ZN2nn9bluetooth24GetBleConnectionInfoListEPNS0_17BleConnectionInfoEi", "BLE connections (cut): 0", int, h_bt_ConnList, void *out, int max) { (void)out; (void)max; return 0; }
++HLE_FORCE("_ZN2nn9bluetooth19ConnectToGattServerERKNS0_7AddressE", "BLE connect (cut)", Result, h_bt_Connect, const void *a) { (void)a; return RES_FAIL; }
++
+diff --git a/dm/host/hle_net_backend.c b/dm/host/hle_net_backend.c
+index 7d35ba9..99853d9 100644
+--- a/dm/host/hle_net_backend.c
++++ b/dm/host/hle_net_backend.c
+@@ -278,6 +278,16 @@ static int net_addr_in(const void *p, unsigned n, struct sockaddr_in *out) {
+     memset(out, 0, sizeof *out); out->sin_len = sizeof *out; out->sin_family = AF_INET;
+     out->sin_port = a.port; out->sin_addr.s_addr = a.address; return 0;
+ }
++// Opt-in local test alias: macOS does not route 127.0.0.2 without an administrator-created alias.
++static void net_local_nncs_alias(struct sockaddr_in *a, int incoming) {
++    if (!getenv("DM_LOCAL_NNCS_ALIAS")) return;
++    uint32_t ip = ntohl(a->sin_addr.s_addr); unsigned port = ntohs(a->sin_port);
++    if (!incoming && ip == 0x7f000002 && (port == 10025 || port == 10125)) {
++        a->sin_addr.s_addr = htonl(0x7f000001); a->sin_port = htons(port + 1000);
++    } else if (incoming && ip == 0x7f000001 && (port == 11025 || port == 11125)) {
++        a->sin_addr.s_addr = htonl(0x7f000002); a->sin_port = htons(port - 1000);
++    }
++}
+ static int net_addr_output_ok(void *p, unsigned *n) { return p && !n ? net_error(14) : 0; }
+ static void net_addr_out(void *p, unsigned *n, const struct sockaddr_in *in) {
+     if (!p || !n) return;
+@@ -358,6 +368,11 @@ int dm_net_connect(int guest, const void *addr, unsigned len) {
+     if (!net_gate()) return -1;
+     struct sockaddr_in a; if (net_addr_in(addr, len, &a)) return -1;
+     net_ref r; if (net_borrow(guest, &r)) return -1;
++    // Local diagnostic only: redirect loopback TLS to the unprivileged test port.
++    if (getenv("DM_LOCAL_TEST_ACCOUNT_FILE") && r.type == SOCK_STREAM && ntohl(a.sin_addr.s_addr) == INADDR_LOOPBACK && ntohs(a.sin_port) == 443) {
++        const char *port = getenv("DM_LOCAL_TEST_AUTH_PORT"); char *end = NULL; long n = port ? strtol(port, &end, 10) : 0;
++        if (port && end && !*end && n > 1023 && n <= 65535) a.sin_port = htons((uint16_t)n);
++    }
+     if (net_is_discovery(a.sin_addr.s_addr, r.type) && dm_net_discovery_target(a.sin_addr.s_addr, &a.sin_addr.s_addr)) { close(r.fd); return -1; }
+     uint64_t start = net_ms(); int result = connect(r.fd, (struct sockaddr *)&a, sizeof a), err = errno;
+     if (result < 0 && err == EINPROGRESS && !r.nonblock) {
+@@ -448,7 +463,7 @@ long dm_net_recv(int guest, void *buf, unsigned long len, int flags, void *addr,
+         socklen_t n = sizeof a; ssize_t got = recvfrom(r.fd, buf ? (char *)buf + total : NULL, len - total, hostflags, addr ? (struct sockaddr *)&a : NULL, addr ? &n : NULL); int err = errno;
+         if (got >= 0) {
+             total += (size_t)got; result = (long)total;
+-            if (addr) net_addr_out(addr, addrlen, &a);
++            if (addr) { if (r.type == 2) net_local_nncs_alias(&a, 1); net_addr_out(addr, addrlen, &a); }
+             if (!got || r.type != 1 || !(flags & 0x40) || r.nonblock || (flags & 0x80) || total == len) break;
+             continue;
+         }
+@@ -464,6 +479,7 @@ long dm_net_send(int guest, const void *buf, unsigned long len, int flags, const
+     struct sockaddr_in a; if (addr && net_addr_in(addr, addrlen, &a)) return -1;
+     int hostflags = net_message_flags(flags, 1); if (hostflags < 0) return -1;
+     net_ref r; if (net_borrow(guest, &r)) return -1;
++    if (addr && r.type == 2) net_local_nncs_alias(&a, 0);
+     int discovery=addr&&net_is_discovery(a.sin_addr.s_addr,r.type);
+     if (discovery) {
+         dm_net_discovery_plan plan;
+diff --git a/dm/host/net_message.inc b/dm/host/net_message.inc
+index 42148fa..84eb68b 100644
+--- a/dm/host/net_message.inc
++++ b/dm/host/net_message.inc
+@@ -98,6 +98,7 @@ static long net_message_receive(int guest, void *output, int flags) {
+     if (result >= 0) {
+         uint32_t name_size = m.header.name && address.sin_family ? sizeof(nx_addr) : 0;
+         if (name_size && m.header.name_size) {
++            if (r.type == 2) net_local_nncs_alias(&address, 1);
+             nx_addr guest_address = {.len = sizeof guest_address, .family = 2, .port = address.sin_port, .address = address.sin_addr.s_addr};
+             size_t bytes = m.header.name_size < sizeof guest_address ? m.header.name_size : sizeof guest_address;
+             if (net_guest_copyout(m.header.name, &guest_address, bytes)) result = -1;
+@@ -121,6 +122,7 @@ static long net_message_send(int guest, const void *input, int flags) {
+         if (net_guest_copyin(&copied, m.header.name, sizeof copied) || net_addr_in(&copied, sizeof copied, &address)) { free(m.vectors); return -1; }
+     }
+     net_ref r; if (net_borrow(guest, &r)) { free(m.vectors); return -1; }
++    if (have_address && r.type == 2) net_local_nncs_alias(&address, 0);
+     long result = -1; void *packet = NULL; int discovery = have_address && net_is_discovery(address.sin_addr.s_addr, r.type);
+     if (discovery) {
+         // Discovery queues inspect a contiguous datagram. Preserve their exact

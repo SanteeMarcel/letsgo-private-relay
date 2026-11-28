@@ -1,0 +1,14 @@
+# Runtime dependency lock for Python 3.12+; regenerate and audit deliberately.
+anyio==4.16.0
+anynet==1.2.2
+cffi==2.1.1
+cryptography==50.0.2
+idna==3.20
+multidict==7.2.1
+netifaces==0.11.0
+nintendoclients==5.2.0
+pycparser==3.12
+pycryptodome==4.6.0
+pyOpenSSL==26.4.0
+typing_extensions==4.16.0
+websockets==17.4
